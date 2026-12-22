@@ -1,0 +1,26 @@
+services:
+  relay:
+    build: .
+    container_name: tg-ws-relay
+    restart: unless-stopped
+    ports:
+      - "443:8443"
+    environment:
+      RELAY_HOSTNAME: ${RELAY_HOSTNAME:-185-182-219-117.sslip.io}
+    volumes:
+      # certbot writes here (live/<hostname>/{fullchain,privkey}.pem)
+      - ./le:/etc/letsencrypt:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["tools"]
+    # published only during `docker compose run --rm --service-ports certbot ...`
+    ports:
+      - "80:80"
+    volumes:
+      - ./le:/etc/letsencrypt
