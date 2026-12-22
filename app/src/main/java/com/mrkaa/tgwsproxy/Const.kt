@@ -25,9 +25,18 @@ object Const {
     /** MTProto "secure mode" marker the connect link expects in front of the raw hex secret. */
     const val LINK_SECRET_PREFIX = "dd"
 
-    /** Built-in CF Worker fallback domain — always offered to upstream, so the WS
-     *  fallback works out of the box. User-entered domains are tried before it. */
-    val DEFAULT_CF_WORKER_DOMAINS = listOf("proud-bird-bd42.pnlarkin.workers.dev")
+    /** Built-in WS-relay fallback domains — always offered to upstream, so the WS
+     *  fallback works out of the box. User-entered domains are tried before them.
+     *
+     *  First entry is our own relay on contour (WSS->TCP pipe to Telegram DCs,
+     *  LE cert, dash-form sslip.io hostname — the dotted form fails cert matching
+     *  on OpenSSL 1.1.1, see server/tg-ws-relay/README.md). It survives mobile
+     *  ISPs where every *.workers.dev SNI is cut. The CF worker stays as the
+     *  last resort — on some WiFi networks it still works. */
+    val DEFAULT_CF_WORKER_DOMAINS = listOf(
+        "185-182-219-117.sslip.io",
+        "proud-bird-bd42.pnlarkin.workers.dev"
+    )
 
     fun tgLink(secret: String): String =
         "tg://proxy?server=$HOST&port=$PORT&secret=$LINK_SECRET_PREFIX$secret"

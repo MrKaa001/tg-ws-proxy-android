@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); this project is pre-release.
 
+## [0.6.5] — 2026-12-22
+
+### Added
+- **Own WSS relay baked in as the first built-in fallback**
+  (`185-182-219-117.sslip.io`, our contour server — see `server/tg-ws-relay/`):
+  the WS fallback now works on mobile ISPs, where DPI cuts every
+  `*.workers.dev` SNI. The CF worker stays as the last-resort built-in
+  (still useful on some WiFi networks). The dash-form sslip hostname is
+  deliberate: the dotted form fails certificate matching on OpenSSL 1.1.1
+  (`IP address mismatch`).
+
 ## [0.6.4] — 2026-11-19
 
 ### Fixed
