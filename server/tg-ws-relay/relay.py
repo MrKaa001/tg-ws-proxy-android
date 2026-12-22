@@ -68,6 +68,18 @@ async def _pump_tcp_to_ws(reader, ws) -> None:
 
 
 async def handler(ws) -> None:
+    # websockets' asyncio implementation does NOT disable Nagle (only the
+    # sync one does, as of 13.1) -- without this, small MTProto frames sent
+    # relay->phone wait for coalescing and every roundtrip eats up to one
+    # full RTT. The phone->relay direction is already NODELAY (upstream
+    # set_sock_opts), so this completes the pair.
+    ws_sock = ws.transport.get_extra_info("socket")
+    if ws_sock is not None:
+        try:
+            ws_sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError:
+            pass
+
     u = urlparse(ws.request.path)
     if u.path != "/apiws":
         log.info("reject path=%s", u.path)
